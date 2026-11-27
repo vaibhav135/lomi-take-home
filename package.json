@@ -18,6 +18,7 @@
 		"@anthropic-ai/sdk": "^1.14.0",
 		"@biomejs/biome": "^2.6.9",
 		"@types/node": "^24.19.4",
+		"pdf-lib": "^1.17.1",
 		"turbo": "^2.11.13",
 		"typescript": "^6.0.3",
 		"unpdf": "^2.2.3",
