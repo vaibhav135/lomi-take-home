@@ -127,7 +127,7 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ### Reviewer experience
 
-- [ ] E1. Word diff of v1/v2 evidence on pending values
+- [x] E1. Word diff of v1/v2 evidence on values back for review (value or wording changed)
 - [x] E2. Highlight the quote inside the full document text (document pane; click a value to scroll to its passage)
 - [ ] E3. LLM hint for "value same, wording differs" (pending only, never skips review)
 
