@@ -257,6 +257,20 @@ describe("GET /documents/:id", () => {
 		});
 	});
 
+	it("reports the token usage of each run", async () => {
+		const run = await runOf(ctx.sql, "doc-lease-001");
+		await ctx.sql`update extraction_runs set input_tokens = 1785, output_tokens = 279, model = 'claude-haiku-5-5' where id = ${run.id}`;
+		const res = await ctx.app.inject({
+			method: "GET",
+			url: "/documents/doc-lease-001",
+		});
+		expect(res.json().version.run).toMatchObject({
+			model: "claude-haiku-5-5",
+			inputTokens: 1785,
+			outputTokens: 279,
+		});
+	});
+
 	it("404s for an unknown document or version", async () => {
 		expect(
 			(await ctx.app.inject({ method: "GET", url: "/documents/doc-nope" }))

@@ -47,6 +47,8 @@ const doc = (
 			attemptsMade: 1,
 			error: null,
 			model: null,
+			inputTokens: null,
+			outputTokens: null,
 			createdAt: "2026-11-27T00:00:00Z",
 			finishedAt: null,
 		},

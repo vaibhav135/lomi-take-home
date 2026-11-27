@@ -8,6 +8,13 @@
 			"when": 1795777165592,
 			"tag": "0000_init",
 			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "7",
+			"when": 1795788121096,
+			"tag": "0001_run_token_usage",
+			"breakpoints": true
 		}
 	]
 }

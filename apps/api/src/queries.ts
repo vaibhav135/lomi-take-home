@@ -26,6 +26,8 @@ function toRunInfo(run: RunRow | undefined): C.RunInfo | null {
 		attemptsMade: run.attemptsMade,
 		error: run.error,
 		model: run.model,
+		inputTokens: run.inputTokens,
+		outputTokens: run.outputTokens,
 		createdAt: iso(run.createdAt) as string,
 		finishedAt: iso(run.finishedAt),
 	};

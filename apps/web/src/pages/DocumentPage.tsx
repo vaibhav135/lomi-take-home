@@ -156,6 +156,12 @@ function DocumentView({
 							<span>{DOCUMENT_TYPE_LABEL[doc.type]}</span>
 							<VersionPicker doc={doc} onVersion={onVersion} />
 							<StatusBadge run={run} />
+							{run?.model && run.inputTokens !== null && (
+								<span title="Model and tokens used by this extraction">
+									{run.model}, {run.inputTokens.toLocaleString()} in /{" "}
+									{(run.outputTokens ?? 0).toLocaleString()} out tokens
+								</span>
+							)}
 						</div>
 					</div>
 					{isCurrent && (
