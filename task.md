@@ -49,6 +49,15 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ---
 
+## Cleanup
+
+- [x] Drop the unused `lomi_test` database (replaced by per-package test databases)
+- [x] Delete merged local branches (history kept by --no-ff merges)
+- [x] Audit declared dependencies: none unused (`ioredis` is a BullMQ peer in `jobs` and `worker`)
+- [ ] Before submitting: re-audit dependencies, drop unused test databases, delete merged branches again
+
+---
+
 # CORE — required by the brief. A submission = all of this.
 
 ### C0. Scaffold
