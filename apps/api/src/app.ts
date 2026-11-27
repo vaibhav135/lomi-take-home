@@ -11,13 +11,27 @@ import {
 } from "fastify-type-provider-zod";
 import { HttpError } from "./http-error.js";
 import { documentRoutes } from "./routes/documents.js";
+import { healthRoutes } from "./routes/health.js";
 import { valueRoutes } from "./routes/values.js";
 import { MAX_PDF_BYTES } from "./upload.js";
 
 /** How the API hands a run to the queue. Redis in production; a recorder in tests. */
 export type Enqueue = (runId: string) => Promise<void>;
 
-export type AppDeps = { db: Db; enqueue: Enqueue; log?: boolean };
+/** Queue job counts for /health/queue. BullMQ in production; a stub in tests. */
+export type QueueCounts = () => Promise<{
+	waiting: number;
+	active: number;
+	delayed: number;
+	failed: number;
+}>;
+
+export type AppDeps = {
+	db: Db;
+	enqueue: Enqueue;
+	queueCounts: QueueCounts;
+	log?: boolean;
+};
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 	const app = Fastify({
@@ -74,5 +88,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 	});
 	await app.register(documentRoutes(deps));
 	await app.register(valueRoutes(deps));
+	await app.register(healthRoutes(deps));
 	return app;
 }
