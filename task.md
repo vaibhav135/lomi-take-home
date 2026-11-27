@@ -45,7 +45,7 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 - [x] Default model confirmed: **`claude-haiku-5-5`** (same accuracy, 1/20th of Sonnet's cost); override with `LLM_MODEL`
 - [x] Found and fixed: structured outputs allows 16 union-typed params; the nullable schema broke at 6 fields (market report). Now union-free
 - [x] Live test passes: `RUN_LIVE_LLM=1 pnpm --filter @lomi/extraction exec vitest run live` (1,785 in / 279 out tokens, 2.3s)
-- [ ] End-to-end check through docker-compose: seed → extracted, upload invoice v2 → exactly 2 pending (after C5/C7)
+- [x] End-to-end check through docker-compose: fresh volumes → seeded and extracted; kill worker mid-run, FLUSHALL + restart, v2 during extraction (409), carry-over on the Halvorsen invoice (only total_amount pending)
 
 ---
 
@@ -105,15 +105,15 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ### C6. `apps/web`
 
-- [ ] Document list: status, current version, progress; conditional polling
-- [ ] Detail: value beside its quote, approve/correct (value + optional note), gaps visible with reasons
-- [ ] Carry-over view: carried vs pending distinguishable, previous value + review shown beside changed values
-- [ ] Upload / new version / cancel / retry
+- [x] Document list: status, current version, progress; conditional polling
+- [x] Detail: value beside its quote, approve/correct (value + optional note), gaps visible with reasons
+- [x] Carry-over view: carried vs pending distinguishable, previous value + review shown beside changed values
+- [x] Upload / new version / cancel / retry
 
 ### C7. Docker compose (full)
 
-- [ ] `migrate` one-shot (migrate + seed), `api`, `worker`, `web`; healthchecks + depends_on
-- [ ] Manual check: restart mid-extraction, `FLUSHALL` + restart, v2 upload while extracting
+- [x] `migrate` one-shot (migrate + seed), `api`, `worker`, `web`; healthchecks + depends_on
+- [x] Manual check: restart mid-extraction, `FLUSHALL` + restart, v2 upload while extracting
 
 ### C8. Deliverables
 
