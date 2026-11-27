@@ -33,6 +33,15 @@ async function request<T>(
 	path: string,
 	body?: unknown,
 ): Promise<T> {
+	return (await requestWithStatus<T>(method, path, body)).data;
+}
+
+/** Like request, but also returns the status: uploads answer 202 when created, 200 when we already had the file. */
+async function requestWithStatus<T>(
+	method: string,
+	path: string,
+	body?: unknown,
+): Promise<{ data: T; status: number }> {
 	const init: RequestInit = { method };
 	if (body instanceof FormData) init.body = body;
 	else if (body !== undefined) {
@@ -49,8 +58,21 @@ async function request<T>(
 			data,
 		);
 	}
-	return data as T;
+	return { data: data as T, status: res.status };
 }
+
+/** An upload's outcome: `created` is false when the same file was already there (nothing to extract). */
+export type UploadResult = { document: DocumentSummary; created: boolean };
+const uploadResult = ({
+	data,
+	status,
+}: {
+	data: DocumentSummary;
+	status: number;
+}): UploadResult => ({
+	document: data,
+	created: status === 202,
+});
 
 const pdfForm = (file: File, fields: Record<string, string> = {}) => {
 	const form = new FormData();
@@ -67,17 +89,17 @@ export const api = {
 			versionNo ? `/documents/${id}/versions/${versionNo}` : `/documents/${id}`,
 		),
 	upload: (type: DocumentType, file: File, title?: string) =>
-		request<DocumentSummary>(
+		requestWithStatus<DocumentSummary>(
 			"POST",
 			"/documents",
 			pdfForm(file, { type, ...(title ? { title } : {}) }),
-		),
+		).then(uploadResult),
 	uploadVersion: (id: string, file: File) =>
-		request<DocumentSummary>(
+		requestWithStatus<DocumentSummary>(
 			"POST",
 			`/documents/${id}/versions`,
 			pdfForm(file),
-		),
+		).then(uploadResult),
 	review: (valueId: string, body: ReviewRequest) =>
 		request<ExtractedValue>("POST", `/values/${valueId}/review`, body),
 	retry: (id: string) =>

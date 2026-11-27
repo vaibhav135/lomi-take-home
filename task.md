@@ -133,7 +133,7 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ### Robustness / ops
 
-- [ ] E4. Same-sha256 upload returns the existing version (idempotent upload)
+- [x] E4. Same-sha256 upload returns the existing version or document (200), UI says so
 - [x] E5. `GET /health/queue` (Postgres runs by status, oldest queued age, throughput, tokens; Redis counts, degrades gracefully)
 - [ ] E6. AbortController on cancelled in-flight LLM calls
 - [ ] E14. Quote repair retry: when a quote is not found, re-ask the LLM once to copy it exactly, then re-run the same deterministic check (code still decides)

@@ -42,7 +42,7 @@ describe("POST /documents", () => {
 	it("answers 202 with a queued document and enqueues its run (never waits for the LLM)", async () => {
 		const res = await upload(
 			{ type: "lease" },
-			{ name: "my-lease.pdf", content: pdf("lease-excerpt-001.pdf") },
+			{ name: "my-lease.pdf", content: pdf("../extra/lease-juniper.pdf") },
 		);
 		expect(res.statusCode).toBe(202);
 		const body = res.json();
@@ -58,7 +58,7 @@ describe("POST /documents", () => {
 	it("uses the given title when there is one", async () => {
 		const res = await upload(
 			{ type: "lease", title: "Harbor St lease" },
-			{ name: "x.pdf", content: pdf("lease-excerpt-001.pdf") },
+			{ name: "x.pdf", content: pdf("../extra/lease-juniper.pdf") },
 		);
 		expect(res.json().title).toBe("Harbor St lease");
 	});
@@ -67,7 +67,7 @@ describe("POST /documents", () => {
 		ctx.failEnqueue = true;
 		const res = await upload(
 			{ type: "lease" },
-			{ name: "l.pdf", content: pdf("lease-excerpt-001.pdf") },
+			{ name: "l.pdf", content: pdf("../extra/lease-juniper.pdf") },
 		);
 		expect(res.statusCode).toBe(202);
 		expect((await runOf(ctx.sql, res.json().id)).status).toBe("queued");
@@ -76,7 +76,7 @@ describe("POST /documents", () => {
 	it("rejects an unknown document type", async () => {
 		const res = await upload(
 			{ type: "receipt" },
-			{ name: "r.pdf", content: pdf("lease-excerpt-001.pdf") },
+			{ name: "r.pdf", content: pdf("../extra/lease-juniper.pdf") },
 		);
 		expect(res.statusCode).toBe(400);
 		expect(res.json().error).toBe("invalid_type");
@@ -142,6 +142,49 @@ describe("POST /documents/:id/versions", () => {
 
 	it("404s for an unknown document", async () => {
 		expect((await uploadVersion("doc-nope")).statusCode).toBe(404);
+	});
+});
+
+describe("uploading the same file again (idempotent upload)", () => {
+	const versionCount = async (id: string) =>
+		(
+			await ctx.sql`select count(*)::int as n from document_versions where document_id = ${id}`
+		)[0]?.n;
+
+	it("answers 200 with the existing version when the new version is the same file, even mid-extraction", async () => {
+		const res = await uploadVersion("doc-invoice-001", pdf("invoice-001.pdf")); // identical to the seeded v1
+		expect(res.statusCode).toBe(200);
+		expect(res.json().currentVersion.versionNo).toBe(1);
+		expect(await versionCount("doc-invoice-001")).toBe(1);
+		expect(ctx.enqueued).toEqual([]);
+	});
+
+	it("still 409s for a different file during extraction", async () => {
+		expect(
+			(await uploadVersion("doc-invoice-001", pdf("invoice-001.v2.pdf")))
+				.statusCode,
+		).toBe(409);
+	});
+
+	it("answers 200 with the existing document when the same file is uploaded again with the same type", async () => {
+		const res = await upload(
+			{ type: "lease" },
+			{ name: "again.pdf", content: pdf("lease-excerpt-001.pdf") },
+		);
+		expect(res.statusCode).toBe(200);
+		expect(res.json().id).toBe("doc-lease-001");
+		const [docs] = await ctx.sql`select count(*)::int as n from documents`;
+		expect(docs?.n).toBe(3);
+		expect(ctx.enqueued).toEqual([]);
+	});
+
+	it("creates a new document when the same bytes are uploaded as a different type", async () => {
+		const res = await upload(
+			{ type: "invoice" },
+			{ name: "x.pdf", content: pdf("lease-excerpt-001.pdf") },
+		);
+		expect(res.statusCode).toBe(202);
+		expect(res.json().id).not.toBe("doc-lease-001");
 	});
 });
 
