@@ -1,5 +1,6 @@
 import type { DocumentType, ReviewRequest } from "@lomi/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { api } from "./api";
 import { isActive } from "./attention";
 
@@ -38,29 +39,74 @@ function useInvalidate() {
 		]);
 }
 
+/** API errors already carry a reviewer-readable message (e.g. why a 409 happened); show it as is. */
+const failed = (action: string) => (error: Error) =>
+	toast.error(`${action} failed`, { description: error.message });
+
 export function useUpload() {
 	const invalidate = useInvalidate();
 	return useMutation({
 		mutationFn: (input: { type: DocumentType; file: File; title?: string }) =>
 			api.upload(input.type, input.file, input.title),
-		onSuccess: (doc) => invalidate(doc.id),
+		onSuccess: (doc) => {
+			toast.success(`Uploaded ${doc.title}`, {
+				description: "Extracting values…",
+			});
+			return invalidate(doc.id);
+		},
+		// No toast on error: the upload dialog is open and shows the reason next to the form.
 	});
 }
 
 export function useDocumentActions(id: string) {
 	const invalidate = useInvalidate();
-	const onSuccess = () => invalidate(id);
 	return {
 		uploadVersion: useMutation({
 			mutationFn: (file: File) => api.uploadVersion(id, file),
-			onSuccess,
+			onSuccess: (doc) => {
+				toast.success(`Uploaded version ${doc.currentVersion.versionNo}`, {
+					description: "Extracting values…",
+				});
+				return invalidate(id);
+			},
+			onError: failed("Upload"),
 		}),
-		retry: useMutation({ mutationFn: () => api.retry(id), onSuccess }),
-		cancel: useMutation({ mutationFn: () => api.cancel(id), onSuccess }),
+		retry: useMutation({
+			mutationFn: () => api.retry(id),
+			onSuccess: () => {
+				toast.success("Extraction restarted");
+				return invalidate(id);
+			},
+			onError: failed("Retry"),
+		}),
+		cancel: useMutation({
+			mutationFn: () => api.cancel(id),
+			onSuccess: () => {
+				toast.success("Extraction cancelled");
+				return invalidate(id);
+			},
+			onError: failed("Cancel"),
+		}),
 		review: useMutation({
-			mutationFn: (input: { valueId: string; body: ReviewRequest }) =>
-				api.review(input.valueId, input.body),
-			onSuccess,
+			/** `label` is the field's display name, only used for the toast. */
+			mutationFn: (input: {
+				valueId: string;
+				label: string;
+				body: ReviewRequest;
+			}) => api.review(input.valueId, input.body),
+			onSuccess: (value, input) => {
+				// Name the outcome the server recorded: a "correction" equal to the extracted value is an approval.
+				toast.success(
+					value.review?.action === "correct"
+						? `Saved correction for ${input.label}`
+						: `Approved ${input.label}`,
+				);
+				return invalidate(id);
+			},
+			onError: (error, input) =>
+				toast.error(`Could not save ${input.label}`, {
+					description: error.message,
+				}),
 		}),
 	};
 }

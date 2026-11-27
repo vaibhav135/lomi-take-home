@@ -6,6 +6,7 @@ import "./index.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { Toaster } from "@/components/Toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/lib/theme";
 import { App } from "./App.tsx";
@@ -23,6 +24,7 @@ createRoot(root).render(
 			<QueryClientProvider client={queryClient}>
 				<TooltipProvider>
 					<App />
+					<Toaster />
 				</TooltipProvider>
 			</QueryClientProvider>
 		</ThemeProvider>

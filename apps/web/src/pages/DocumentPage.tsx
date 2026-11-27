@@ -1,7 +1,8 @@
 import type { DocumentDetail, ExtractedValue } from "@lomi/contracts";
 import { ChevronLeft, RotateCw, Upload, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
+import { toast } from "sonner";
 import { DocumentText } from "@/components/DocumentText";
 import { ReviewProgress } from "@/components/ReviewProgress";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -10,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ValueRow } from "@/components/ValueRow";
 import { ApiError } from "@/lib/api";
 import { groupValues, isActive } from "@/lib/attention";
+import { fieldLabel } from "@/lib/format";
 import { DOCUMENT_TYPE_LABEL } from "@/lib/labels";
 import { useDocument, useDocumentActions } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -66,8 +68,23 @@ function DocumentView({
 	);
 	const [reviewing, setReviewing] = useState<string | null>(null);
 
-	const uploadError = actions.uploadVersion.error;
-	const reviewError = actions.review.error;
+	// Tell the reviewer when the extraction they started (upload, new version, retry) finishes.
+	const previousStatus = useRef(run?.status);
+	useEffect(() => {
+		const before = previousStatus.current;
+		previousStatus.current = run?.status;
+		if (before !== "queued" && before !== "extracting") return;
+		if (run?.status === "extracted") {
+			const pending = doc.version.progress.pending;
+			toast.success("Extraction finished", {
+				description: pending
+					? `${pending} value${pending === 1 ? "" : "s"} to review`
+					: "Nothing new to review",
+			});
+		} else if (run?.status === "failed") {
+			toast.error("Extraction failed", { description: run.error ?? undefined });
+		}
+	}, [run?.status, run?.error, doc.version.progress.pending]);
 
 	const row = (v: ExtractedValue) => (
 		<ValueRow
@@ -77,10 +94,15 @@ function DocumentView({
 			onSelect={() => setSelectedId(v.id)}
 			editable={isCurrent}
 			saving={actions.review.isPending && reviewing === v.id}
-			error={reviewing === v.id && reviewError ? reviewError.message : null}
 			onReview={(body) => {
 				setReviewing(v.id);
-				return actions.review.mutateAsync({ valueId: v.id, body });
+				// Resolves to whether it saved; the error itself is shown as a toast by the mutation.
+				return actions.review
+					.mutateAsync({ valueId: v.id, label: fieldLabel(v.field), body })
+					.then(
+						() => true,
+						() => false,
+					);
 			}}
 		/>
 	);
@@ -149,9 +171,6 @@ function DocumentView({
 						</div>
 					)}
 				</div>
-				{uploadError && (
-					<p className="text-sm text-danger">{uploadError.message}</p>
-				)}
 			</div>
 
 			{!isCurrent && (

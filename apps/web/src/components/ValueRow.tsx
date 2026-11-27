@@ -25,9 +25,9 @@ type Props = {
 	onSelect: () => void;
 	/** False when viewing an earlier version: history is read-only. */
 	editable: boolean;
-	onReview: (body: ReviewRequest) => Promise<unknown>;
+	/** Resolves true when saved (failures are reported as toasts). */
+	onReview: (body: ReviewRequest) => Promise<boolean>;
 	saving: boolean;
-	error: string | null;
 };
 
 export function ValueRow({
@@ -37,7 +37,6 @@ export function ValueRow({
 	editable,
 	onReview,
 	saving,
-	error,
 }: Props) {
 	const [editing, setEditing] = useState(false);
 	const shown = displayValue(v.fieldType, v.effectiveValue);
@@ -149,12 +148,10 @@ export function ValueRow({
 					saving={saving}
 					onCancel={() => setEditing(false)}
 					onSave={async (body) => {
-						await onReview(body);
-						setEditing(false);
+						if (await onReview(body)) setEditing(false);
 					}}
 				/>
 			)}
-			{error && <p className="px-4 pb-3 text-sm text-danger">{error}</p>}
 		</li>
 	);
 }
