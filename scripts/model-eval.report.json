@@ -1,0 +1,125 @@
+[
+	{
+		"model": "claude-haiku-5-5",
+		"runs": 12,
+		"errors": [],
+		"cleanRuns": 12,
+		"fieldsChecked": 63,
+		"issues": 0,
+		"avgInTok": 1878,
+		"avgOutTok": 292,
+		"costPerDoc": 0.00033,
+		"p50ms": 5043,
+		"maxMs": 5780,
+		"issueList": [],
+		"sample": {
+			"invoice_number": {
+				"value": "INV-2025-0847",
+				"evidence": "Invoice Number: INV-2025-0847",
+				"gap_reason": null
+			},
+			"issue_date": {
+				"value": "2025-09-14",
+				"evidence": "Issue Date: 2025-09-14",
+				"gap_reason": null
+			},
+			"due_date": {
+				"value": "2025-10-14",
+				"evidence": "Due Date: 2025-10-14",
+				"gap_reason": null
+			},
+			"vendor_name": {
+				"value": "MERIDIAN OFFICE SUPPLIES LLC",
+				"evidence": "MERIDIAN OFFICE SUPPLIES LLC",
+				"gap_reason": null
+			},
+			"total_amount": {
+				"value": "5230.29",
+				"evidence": "Total Due: $5,230.29",
+				"gap_reason": null
+			}
+		}
+	},
+	{
+		"model": "claude-sonnet-5-5",
+		"runs": 12,
+		"errors": [],
+		"cleanRuns": 12,
+		"fieldsChecked": 63,
+		"issues": 0,
+		"avgInTok": 1878,
+		"avgOutTok": 290,
+		"costPerDoc": 0.00666,
+		"p50ms": 2685,
+		"maxMs": 3084,
+		"issueList": [],
+		"sample": {
+			"invoice_number": {
+				"value": "INV-2025-0847",
+				"evidence": "Invoice Number: INV-2025-0847",
+				"gap_reason": null
+			},
+			"issue_date": {
+				"value": "2025-09-14",
+				"evidence": "Issue Date: 2025-09-14",
+				"gap_reason": null
+			},
+			"due_date": {
+				"value": "2025-10-14",
+				"evidence": "Due Date: 2025-10-14",
+				"gap_reason": null
+			},
+			"vendor_name": {
+				"value": "MERIDIAN OFFICE SUPPLIES LLC",
+				"evidence": "MERIDIAN OFFICE SUPPLIES LLC",
+				"gap_reason": null
+			},
+			"total_amount": {
+				"value": "5230.29",
+				"evidence": "Total Due: $5,230.29",
+				"gap_reason": null
+			}
+		}
+	},
+	{
+		"model": "claude-opus-5-5",
+		"runs": 12,
+		"errors": [],
+		"cleanRuns": 12,
+		"fieldsChecked": 63,
+		"issues": 0,
+		"avgInTok": 1878,
+		"avgOutTok": 289,
+		"costPerDoc": 0.01329,
+		"p50ms": 3483,
+		"maxMs": 4097,
+		"issueList": [],
+		"sample": {
+			"invoice_number": {
+				"value": "INV-2025-0847",
+				"evidence": "Invoice Number: INV-2025-0847",
+				"gap_reason": null
+			},
+			"issue_date": {
+				"value": "2025-09-14",
+				"evidence": "Issue Date: 2025-09-14",
+				"gap_reason": null
+			},
+			"due_date": {
+				"value": "2025-10-14",
+				"evidence": "Due Date: 2025-10-14",
+				"gap_reason": null
+			},
+			"vendor_name": {
+				"value": "MERIDIAN OFFICE SUPPLIES LLC",
+				"evidence": "MERIDIAN OFFICE SUPPLIES LLC",
+				"gap_reason": null
+			},
+			"total_amount": {
+				"value": "5230.29",
+				"evidence": "Total Due: $5,230.29",
+				"gap_reason": null
+			}
+		}
+	}
+]
