@@ -29,7 +29,26 @@ const enqueue = (runId: string) =>
 		),
 	]);
 
-const app = await buildApp({ db, enqueue, log: true });
+/** Same timeout idea as enqueue: a down Redis must not hang the health endpoint. */
+const queueCounts = async () => {
+	const counts = await Promise.race([
+		queue.getJobCounts("waiting", "active", "delayed", "failed"),
+		new Promise<never>((_, reject) =>
+			setTimeout(
+				() => reject(new Error("redis did not answer within 2s")),
+				2_000,
+			).unref(),
+		),
+	]);
+	return {
+		waiting: counts.waiting ?? 0,
+		active: counts.active ?? 0,
+		delayed: counts.delayed ?? 0,
+		failed: counts.failed ?? 0,
+	};
+};
+
+const app = await buildApp({ db, enqueue, queueCounts, log: true });
 await app.listen({
 	host: env("HOST", "0.0.0.0"),
 	port: Number(env("PORT", "3000")),

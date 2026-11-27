@@ -127,6 +127,37 @@ export const ReviewRequest = z.discriminatedUnion("action", [
 	}),
 ]);
 
+export const QueueHealth = z.object({
+	/** The source of truth: what users see. */
+	postgres: z.object({
+		runs: z.object({
+			queued: z.number().int(),
+			extracting: z.number().int(),
+			extracted: z.number().int(),
+			failed: z.number().int(),
+			cancelled: z.number().int(),
+		}),
+		/** The number to alert on: how long the oldest waiting document has waited (null if none). */
+		oldestQueuedAgeSeconds: z.number().nullable(),
+		extractedLastHour: z.number().int(),
+		tokensLast24h: z.object({
+			input: z.number().int(),
+			output: z.number().int(),
+		}),
+	}),
+	/** The queue's own view, to compare with Postgres; may be unavailable without the endpoint failing. */
+	redis: z.union([
+		z.object({
+			available: z.literal(true),
+			waiting: z.number().int(),
+			active: z.number().int(),
+			delayed: z.number().int(),
+			failed: z.number().int(),
+		}),
+		z.object({ available: z.literal(false), error: z.string() }),
+	]),
+});
+
 export const ApiError = z
 	.object({ error: z.string(), message: z.string() })
 	.catchall(z.unknown());
@@ -146,3 +177,4 @@ export type DocumentSummary = z.infer<typeof DocumentSummary>;
 export type DocumentDetail = z.infer<typeof DocumentDetail>;
 export type ReviewRequest = z.infer<typeof ReviewRequest>;
 export type ApiError = z.infer<typeof ApiError>;
+export type QueueHealth = z.infer<typeof QueueHealth>;

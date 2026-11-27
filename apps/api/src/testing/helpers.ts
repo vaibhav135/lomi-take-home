@@ -12,7 +12,21 @@ export const FIXTURES = fileURLToPath(
 export const pdf = (file: string) =>
 	readFileSync(`${FIXTURES}/documents/${file}`);
 
+export type QueueCounts = {
+	waiting: number;
+	active: number;
+	delayed: number;
+	failed: number;
+};
+const ZERO_COUNTS: QueueCounts = {
+	waiting: 0,
+	active: 0,
+	delayed: 0,
+	failed: 0,
+};
+
 export type TestContext = {
+	queueCounts: () => Promise<QueueCounts>;
 	app: FastifyInstance;
 	db: Db;
 	sql: postgres.Sql;
@@ -30,6 +44,7 @@ export async function createContext(): Promise<TestContext> {
 	} as TestContext;
 	ctx.app = await buildApp({
 		db,
+		queueCounts: () => ctx.queueCounts(),
 		enqueue: async (runId) => {
 			if (ctx.failEnqueue) throw new Error("redis is down");
 			ctx.enqueued.push(runId);
@@ -43,6 +58,7 @@ export async function reset(ctx: TestContext): Promise<void> {
 	await seedFixtures(ctx.db, FIXTURES);
 	ctx.enqueued.length = 0;
 	ctx.failEnqueue = false;
+	ctx.queueCounts = async () => ZERO_COUNTS;
 }
 
 /** Build a multipart/form-data body by hand (light-my-request has no FormData support). */
