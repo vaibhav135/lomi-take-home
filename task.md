@@ -117,8 +117,8 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ### C8. Deliverables
 
-- [ ] README: run + first clicks, layout, schema, Redis/PG consistency, open decisions, cuts, 10k-doc scaling
-- [ ] Architecture diagram (physical view + the "Postgres rebuilds Redis" rule)
+- [x] README: run + first clicks, layout, schema, Redis/PG consistency, open decisions, cuts, 10k-doc scaling
+- [x] Architecture diagram (physical view + the "Postgres rebuilds Redis" rule)
 - [ ] Session logs → public gist
 
 ---
@@ -159,4 +159,4 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 - [ ] E11. Walkthrough video (bonus, "counts for a lot")
 - [ ] E12. Deploy + live link
-- [ ] E13. README scaling numbers verified against Anthropic's current rate-limits page
+- [x] E13. README scaling numbers verified against Anthropic's current rate-limits page (Haiku 5.5 tiers, token bucket, ramp limits, Batches)
