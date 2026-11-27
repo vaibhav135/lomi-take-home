@@ -57,9 +57,9 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ### C2. `packages/db`
 
-- [ ] Drizzle schema: documents, document_versions, extraction_runs, extracted_values, reviews (+ unique / partial unique indexes)
-- [ ] Migrations
-- [ ] Idempotent seed: v1 of each fixture document + queued run
+- [x] Drizzle schema: documents, document_versions, extraction_runs, extracted_values, reviews (+ unique / partial unique indexes)
+- [x] Migrations
+- [x] Idempotent seed: v1 of each fixture document + queued run
 
 ### C3. `packages/extraction`
 
