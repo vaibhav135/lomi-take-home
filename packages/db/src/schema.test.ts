@@ -6,7 +6,7 @@ let sql: postgres.Sql;
 let end: () => Promise<void>;
 
 beforeAll(async () => {
-	const t = await createTestDb();
+	const t = await createTestDb("lomi_test_db");
 	sql = t.sql;
 	end = () => t.sql.end();
 });
