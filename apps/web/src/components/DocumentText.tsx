@@ -39,7 +39,7 @@ export function DocumentText({ text, values, selectedId, onSelect }: Props) {
 	return (
 		<div
 			ref={container}
-			className="max-h-[70vh] overflow-y-auto rounded-lg border bg-card/40 p-5"
+			className="max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-lg border bg-card/40 p-5"
 		>
 			<p className="font-serif text-[0.95rem] leading-7 whitespace-pre-wrap">
 				{segments.map((seg) => {

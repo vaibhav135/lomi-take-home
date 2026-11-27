@@ -203,7 +203,7 @@ function DocumentView({
 						<span>{doc.version.progress.corrected} corrected</span>
 					</div>
 
-					<div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+					<div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
 						<div className="grid content-start gap-6">
 							<section className="grid gap-2">
 								<h2 className="font-medium">

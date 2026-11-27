@@ -73,8 +73,9 @@
 	--ctp-blue: #89b4fa;
 	--ctp-peach: #fab387;
 	--primary-foreground: var(--ctp-crust);
-	--mark-alpha: 22%;
-	--mark-strong-alpha: 42%;
+	/* Pale Mocha accents turn muddy at low opacity on the dark base: use more ink. */
+	--mark-alpha: 34%;
+	--mark-strong-alpha: 55%;
 
 	color-scheme: dark;
 }
@@ -123,6 +124,11 @@
 	}
 	:focus-visible {
 		@apply outline-2 outline-offset-2 outline-ring;
+	}
+	/* Tailwind v4 resets buttons to the default cursor; clickable things should look clickable. */
+	button:not(:disabled),
+	[role="button"]:not([aria-disabled="true"]) {
+		cursor: pointer;
 	}
 }
 
