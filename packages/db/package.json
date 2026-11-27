@@ -20,7 +20,8 @@
 		"lint": "biome check .",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "node dist/cli/migrate.js",
-		"db:seed": "node dist/cli/seed.js"
+		"db:seed": "node dist/cli/seed.js",
+		"dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput"
 	},
 	"dependencies": {
 		"drizzle-orm": "^0.45.4",
