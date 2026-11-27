@@ -33,7 +33,7 @@ export function classifyError(error: unknown): ExtractionFailure {
 	}
 	if (error instanceof Anthropic.APIError && typeof error.status === "number") {
 		return new ExtractionFailure(
-			`LLM API ${error.status}: ${error.message}`,
+			`LLM API ${error.status}: ${apiMessage(error)}`,
 			RETRYABLE_STATUS(error.status),
 			{
 				cause: error,
@@ -43,4 +43,12 @@ export function classifyError(error: unknown): ExtractionFailure {
 	// Unknown (a bug, a transient parse hiccup): retry; BullMQ's attempt limit bounds the cost.
 	const message = error instanceof Error ? error.message : String(error);
 	return new ExtractionFailure(message, true, { cause: error });
+}
+
+/** The SDK's `message` embeds the raw JSON body; the human-readable text lives at body.error.message. */
+function apiMessage(error: InstanceType<typeof Anthropic.APIError>): string {
+	const body = error.error as { error?: { message?: unknown } } | undefined;
+	return typeof body?.error?.message === "string"
+		? body.error.message
+		: error.message;
 }

@@ -51,7 +51,9 @@ describe("classifyError", () => {
 				headers,
 			),
 		);
-		expect(failure.message).toContain("credit balance is too low");
+		expect(failure.message).toBe(
+			"LLM API 400: Your credit balance is too low to access the Anthropic API.",
+		);
 	});
 
 	it("passes an ExtractionFailure through unchanged", () => {
