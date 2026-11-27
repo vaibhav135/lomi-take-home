@@ -7,7 +7,12 @@ import type {
 	ExtractionResult,
 	Extractor,
 } from "./extractor.js";
-import { buildOutputSchema, buildUserPrompt, SYSTEM_PROMPT } from "./prompt.js";
+import {
+	buildOutputSchema,
+	buildUserPrompt,
+	type RawFieldOutput,
+	SYSTEM_PROMPT,
+} from "./prompt.js";
 
 /** Cheapest current model; provisional until the real-model comparison runs (see task.md). */
 export const DEFAULT_MODEL = "claude-haiku-5-5";
@@ -77,7 +82,9 @@ export class AnthropicExtractor implements Extractor {
 		}
 
 		return {
-			output: response.parsed_output as Record<string, LlmFieldOutput>,
+			output: toLlmOutput(
+				response.parsed_output as Record<string, RawFieldOutput>,
+			),
 			model: response.model,
 			prompt: JSON.stringify({ system: SYSTEM_PROMPT, user }),
 			rawResponse: response,
@@ -87,4 +94,22 @@ export class AnthropicExtractor implements Extractor {
 			},
 		};
 	}
+}
+
+/** found:false → nulls, so validation sees the same shape whatever the wire format is. */
+function toLlmOutput(
+	raw: Record<string, RawFieldOutput>,
+): Record<string, LlmFieldOutput> {
+	return Object.fromEntries(
+		Object.entries(raw).map(([field, f]) => [
+			field,
+			f.found
+				? { value: f.value, evidence: f.evidence, gap_reason: null }
+				: {
+						value: null,
+						evidence: null,
+						gap_reason: f.gap_reason.trim() || null,
+					},
+		]),
+	);
 }

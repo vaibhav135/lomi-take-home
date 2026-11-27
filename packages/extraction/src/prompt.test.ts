@@ -18,11 +18,15 @@ describe("prompt", () => {
 		expect(prompt).toContain(text);
 	});
 
-	it("builds a strict schema: every field required, each {value, evidence, gap_reason} nullable strings", () => {
+	it("builds a strict schema: every field required, each {found, value, evidence, gap_reason}", () => {
 		const schema = buildOutputSchema(FIELD_SPECS.lease) as unknown as {
 			properties: Record<
 				string,
-				{ required: string[]; additionalProperties: boolean }
+				{
+					properties: Record<string, { type: string }>;
+					required: string[];
+					additionalProperties: boolean;
+				}
 			>;
 			required: string[];
 			additionalProperties: boolean;
@@ -30,8 +34,24 @@ describe("prompt", () => {
 		expect(schema.required).toEqual(FIELD_SPECS.lease.map((s) => s.field));
 		expect(schema.additionalProperties).toBe(false);
 		const field = schema.properties.monthly_rent;
-		expect(field?.required).toEqual(["value", "evidence", "gap_reason"]);
+		expect(field?.required).toEqual([
+			"found",
+			"value",
+			"evidence",
+			"gap_reason",
+		]);
+		expect(field?.properties.found?.type).toBe("boolean");
 		expect(field?.additionalProperties).toBe(false);
+	});
+
+	it("uses no union types, so any number of fields fits the 16-union limit of structured outputs", () => {
+		const many = Array.from({ length: 40 }, (_, i) => ({
+			field: `f${i}`,
+			type: "string" as const,
+		}));
+		const json = JSON.stringify(buildOutputSchema(many));
+		expect(json).not.toContain("anyOf");
+		expect(json).not.toMatch(/"type":\[/);
 	});
 
 	it("uses no JSON-schema keywords that structured outputs rejects", () => {
