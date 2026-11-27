@@ -76,10 +76,10 @@ Key works, but the account has no credit balance (400 "credit balance too low", 
 
 ### C3. `packages/extraction`
 
-- [ ] unpdf parse → text
-- [ ] Prompt builder (field spec + normalisation rules)
-- [ ] Anthropic client with structured output (tool use); returns values + raw response
-- [ ] Fake LLM client for tests
+- [x] unpdf parse → text
+- [x] Prompt builder (field spec + normalisation rules)
+- [x] Anthropic client with structured output (tool use); returns values + raw response
+- [x] Fake LLM client for tests
 
 ### C4. `apps/worker`
 
@@ -134,7 +134,7 @@ Key works, but the account has no credit balance (400 "credit balance too low", 
 ### Cost / scale
 
 - [ ] E7. Token usage stored per run (feeds README numbers)
-- [ ] E8. Cached system prompt
+- [ ] E8. Cached system prompt — note: the system prompt is ~250 tokens, below the minimum cacheable prefix, so caching only pays off once instructions grow
 - [ ] E9. BullMQ limiter (pacing)
 - [ ] E10. Message Batches API lane for bulk/non-urgent work (README only, most likely)
 
