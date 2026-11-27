@@ -1,0 +1,153 @@
+[
+	{
+		"file": "invoice-halvorsen.pdf",
+		"type": "invoice",
+		"upload": "new document",
+		"tests": "Two pages, 25 line items; the total is on page 2.",
+		"expected": {
+			"invoice_number": "HIS-2025-11-0392",
+			"issue_date": "2025-11-03",
+			"due_date": "2025-12-18",
+			"vendor_name": "HALVORSEN INDUSTRIAL SUPPLY CO.",
+			"total_amount": "16615.51"
+		}
+	},
+	{
+		"file": "invoice-halvorsen.v2.pdf",
+		"type": "invoice",
+		"upload": "new version of invoice-halvorsen.pdf (after approving its values)",
+		"tests": "A notice is inserted at the top (all text shifts) and a credit line changes the total. Only total_amount should come back for review; the other four carry over.",
+		"expected": {
+			"invoice_number": "HIS-2025-11-0392",
+			"issue_date": "2025-11-03",
+			"due_date": "2025-12-18",
+			"vendor_name": "HALVORSEN INDUSTRIAL SUPPLY CO.",
+			"total_amount": "16168.65"
+		},
+		"expectedPending": ["total_amount"]
+	},
+	{
+		"file": "invoice-written-dates.pdf",
+		"type": "invoice",
+		"upload": "new document",
+		"tests": "Dates in words and money without cents: the model must normalise them (2025-10-14, 12400.00), and the quote stays verbatim.",
+		"expected": {
+			"invoice_number": "BF-1187",
+			"issue_date": "2025-10-14",
+			"due_date": "2025-11-13",
+			"vendor_name": "BRAMBLE & FINCH CATERING LLC",
+			"total_amount": "12400.00"
+		}
+	},
+	{
+		"file": "invoice-ambiguous.pdf",
+		"type": "invoice",
+		"upload": "new document",
+		"tests": "The vendor name appears in the header and footer, and \"Total: $3,180.00\" is also inside \"Subtotal: $3,180.00\". Expect quotes flagged as ambiguous (several highlights) for the reviewer to judge.",
+		"expected": {
+			"invoice_number": "OSW-55203",
+			"issue_date": "2025-09-29",
+			"due_date": "2025-10-29",
+			"vendor_name": "Okonkwo Signal Works Ltd.",
+			"total_amount": "3180.00"
+		},
+		"expectedAmbiguous": ["vendor_name", "total_amount"]
+	},
+	{
+		"file": "invoice-no-due-date.pdf",
+		"type": "invoice",
+		"upload": "new document",
+		"tests": "No due date is stated, only \"Due on receipt\". due_date should be a gap with a reason, not the issue date guessed as the due date.",
+		"expected": {
+			"invoice_number": "PTP-0098",
+			"issue_date": "2025-08-21",
+			"due_date": null,
+			"vendor_name": "PELLWORTH TYPE & PRESS",
+			"total_amount": "950.00"
+		}
+	},
+	{
+		"file": "lease-juniper.pdf",
+		"type": "lease",
+		"upload": "new document",
+		"tests": "Two pages of clauses; rent written in words and digits; term as \"eighteen (18) months\"; start date in words.",
+		"expected": {
+			"tenant_name": "Mateo Lindqvist",
+			"monthly_rent": "2875.00",
+			"security_deposit": "5750.00",
+			"lease_start": "2026-02-01",
+			"term_months": "18"
+		}
+	},
+	{
+		"file": "lease-juniper.v2.pdf",
+		"type": "lease",
+		"upload": "new version of lease-juniper.pdf (after approving its values)",
+		"tests": "An amendment paragraph is inserted near the top and the rent changes. Only monthly_rent should come back for review.",
+		"expected": {
+			"tenant_name": "Mateo Lindqvist",
+			"monthly_rent": "2950.00",
+			"security_deposit": "5750.00",
+			"lease_start": "2026-02-01",
+			"term_months": "18"
+		},
+		"expectedPending": ["monthly_rent"]
+	},
+	{
+		"file": "lease-no-deposit.pdf",
+		"type": "lease",
+		"upload": "new document",
+		"tests": "Section 4 is left blank: security_deposit should be a gap. (The $95.00 late fee and $300.00 pet fee are not a deposit.)",
+		"expected": {
+			"tenant_name": "Mateo Lindqvist",
+			"monthly_rent": "2875.00",
+			"security_deposit": null,
+			"lease_start": "2026-02-01",
+			"term_months": "18"
+		}
+	},
+	{
+		"file": "report-distractors.pdf",
+		"type": "market_report",
+		"upload": "new document",
+		"tests": "Four submarkets each have their own vacancy, rent and income. The model must use Old Mill District (the report's market area), not a distractor. Its figures appear twice (summary and table), so quotes may be ambiguous.",
+		"expected": {
+			"report_quarter": "Q2 2026",
+			"market_area": "Old Mill District",
+			"vacancy_rate": "5.1",
+			"average_rent_1br": "1640.00",
+			"year_over_year_rent_growth": "2.7",
+			"median_household_income": "71300.00"
+		}
+	},
+	{
+		"file": "report-words.pdf",
+		"type": "market_report",
+		"upload": "new document",
+		"tests": "Rent growth written in words (\"four point one percent\") must become 4.1; median household income is explicitly unavailable, so it is a gap.",
+		"expected": {
+			"report_quarter": "Q4 2025",
+			"market_area": "Harbor Point",
+			"vacancy_rate": "3.9",
+			"average_rent_1br": "2210.00",
+			"year_over_year_rent_growth": "4.1",
+			"median_household_income": null
+		}
+	},
+	{
+		"file": "scanned-no-text.pdf",
+		"type": "invoice",
+		"upload": "new document",
+		"tests": "A valid PDF with no text layer (shapes only, like a scan). Extraction fails at once, visibly: \"PDF has no text layer (scanned image?)\". No retries.",
+		"expected": null,
+		"expectedRun": "failed"
+	},
+	{
+		"file": "not-a-pdf.pdf",
+		"type": "invoice",
+		"upload": "new document",
+		"tests": "Not a PDF despite the name: the upload is rejected with \"the uploaded file is not a PDF\" and nothing is stored.",
+		"expected": null,
+		"expectedUpload": 400
+	}
+]
