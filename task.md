@@ -50,7 +50,7 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 - [x] Text normalisation (whitespace, line breaks, dashes/quotes)
 - [x] Evidence validation: quote → `{start, end}` in parsed text, or gap reason (fixture: quote spanning a line break)
-- [ ] Value format checks per field type (string, date, money, number, percent); bad format → gap
+- [x] Value format checks per field type (string, date, money, number, percent); bad format → gap
 - [ ] Carry-over decision per field → `carried | pending(category)`
 - [ ] **Fixture test:** invoice v1 → v2 gives exactly `due_date` + `total_amount` pending
 
