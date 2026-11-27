@@ -83,11 +83,11 @@ Key works, but the account has no credit balance (400 "credit balance too low", 
 
 ### C4. `apps/worker`
 
-- [ ] Claim / heartbeat / process / one-tx commit with ownership check
-- [ ] Carry-over applied in the commit tx
-- [ ] Failure → `failed` (+ error, raw response)
-- [ ] Reconciler (startup + interval)
-- [ ] Integration tests (real PG + Redis, fake LLM): same run twice, stale heartbeat recovery, FLUSHALL → reconcile, cancel mid-run
+- [x] Claim / heartbeat / process / one-tx commit with ownership check
+- [x] Carry-over applied in the commit tx
+- [x] Failure → `failed` (+ error, raw response)
+- [x] Reconciler (startup + interval)
+- [x] Integration tests (real PG + Redis, fake LLM): same run twice, stale heartbeat recovery, FLUSHALL → reconcile, cancel mid-run
 
 ### C5. `apps/api` + `packages/contracts`
 
