@@ -38,16 +38,14 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ---
 
-## Blocked: needs Anthropic API credits
+## LLM verification (unblocked 2026-11-27)
 
-Key works, but the account has no credit balance (400 "credit balance too low", 2026-11-27). Everything below waits for credits; the rest is built against `FakeExtractor`.
-
-- [ ] Run the model comparison (Haiku 5.5 / Sonnet 5.5 / Opus 5.5, 4 fixtures x 3 runs, ~$0.30). Script: scratchpad `llm-eval/eval.mjs` (move into the repo as `scripts/` if worth keeping)
-- [ ] Confirm the default model. **Provisional: `claude-haiku-5-5`** ($0.10 / $0.50 per MTok), override with `LLM_MODEL`
-- [ ] Validate the prompt on real output: quote accuracy, gaps (`median_household_income`), canonical formats
-- [ ] Run the live test: `RUN_LIVE_LLM=1 pnpm --filter @lomi/extraction test`
-- [ ] Measure real tokens / latency / cost per document for the README (E7, E13)
-- [ ] End-to-end check through docker-compose: seed → extracted, upload invoice v2 → exactly 2 pending
+- [x] Model comparison: `scripts/model-eval.mjs` (results in `scripts/model-eval.report.json`). 4 fixtures x 3 runs x 3 models, graded with the worker's own checks: **0 issues on 63/63 fields for every model**, including the `median_household_income` gap
+  - Haiku 5.5: $0.00033/doc, p50 5.0s · Sonnet 5.5: $0.0067/doc, p50 2.7s · Opus 5.5: $0.0133/doc, p50 3.5s
+- [x] Default model confirmed: **`claude-haiku-5-5`** (same accuracy, 1/20th of Sonnet's cost); override with `LLM_MODEL`
+- [x] Found and fixed: structured outputs allows 16 union-typed params; the nullable schema broke at 6 fields (market report). Now union-free
+- [x] Live test passes: `RUN_LIVE_LLM=1 pnpm --filter @lomi/extraction exec vitest run live` (1,785 in / 279 out tokens, 2.3s)
+- [ ] End-to-end check through docker-compose: seed → extracted, upload invoice v2 → exactly 2 pending (after C5/C7)
 
 ---
 
