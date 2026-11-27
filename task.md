@@ -140,7 +140,7 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ### Cost / scale
 
-- [ ] E7. Token usage stored per run (feeds README numbers) — partly: inside raw_response today, no queryable column
+- [x] E7. Token usage stored per run (columns input_tokens / output_tokens, shown on the review page)
 - [ ] E8. Cached system prompt — note: the system prompt is ~250 tokens, below the minimum cacheable prefix, so caching only pays off once instructions grow
 - [ ] E9. BullMQ limiter (pacing)
 - [ ] E10. Message Batches API lane for bulk/non-urgent work (README only, most likely)

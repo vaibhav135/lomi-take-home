@@ -91,6 +91,8 @@ export async function processRun(
 			model: result.model,
 			prompt: result.prompt,
 			rawResponse: result.rawResponse,
+			inputTokens: result.usage.inputTokens,
+			outputTokens: result.usage.outputTokens,
 		})
 		.where(
 			and(

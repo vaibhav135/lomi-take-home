@@ -93,6 +93,23 @@ describe("processRun", () => {
 		expect(await values(v1Run)).toHaveLength(0);
 	});
 
+	it("stores the token usage the extractor reports", async () => {
+		const base = invoiceExtractor();
+		const extractor = {
+			async extract(input: Parameters<typeof base.extract>[0]) {
+				return {
+					...(await base.extract(input)),
+					usage: { inputTokens: 1785, outputTokens: 279 },
+				};
+			},
+		};
+		await processRun({ db, extractor }, v1Run);
+		expect(await runRow(sql, v1Run)).toMatchObject({
+			input_tokens: 1785,
+			output_tokens: 279,
+		});
+	});
+
 	it("records the attempt number for display", async () => {
 		await processRun({ db, extractor: invoiceExtractor() }, v1Run, 2);
 		expect((await runRow(sql, v1Run)).attempts_made).toBe(2);

@@ -84,6 +84,8 @@ export const RunInfo = z.object({
 	attemptsMade: z.number().int(),
 	error: z.string().nullable(),
 	model: z.string().nullable(),
+	inputTokens: z.number().int().nullable(),
+	outputTokens: z.number().int().nullable(),
 	createdAt: z.string(),
 	finishedAt: z.string().nullable(),
 });

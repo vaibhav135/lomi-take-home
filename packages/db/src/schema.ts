@@ -87,6 +87,9 @@ export const extractionRuns = pgTable(
 		model: text("model"),
 		prompt: text("prompt"),
 		rawResponse: jsonb("raw_response"),
+		/** Reported by the LLM API; null until the model answered. Queryable for cost and capacity planning. */
+		inputTokens: integer("input_tokens"),
+		outputTokens: integer("output_tokens"),
 		createdAt: createdAt(),
 		startedAt: timestamp("started_at", { withTimezone: true }),
 		finishedAt: timestamp("finished_at", { withTimezone: true }),
