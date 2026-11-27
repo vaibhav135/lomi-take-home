@@ -8,7 +8,8 @@
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run --passWithNoTests",
 		"lint": "biome check .",
-		"start": "node dist/index.js"
+		"start": "node dist/index.js",
+		"dev": "HOST=127.0.0.1 DATABASE_URL=${DATABASE_URL:-postgres://lomi:lomi@localhost:5432/lomi} REDIS_URL=${REDIS_URL:-redis://localhost:6379/0} tsx watch --env-file-if-exists=../../.env src/index.ts"
 	},
 	"dependencies": {
 		"@fastify/cors": "^11.4.3",
@@ -23,6 +24,7 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"postgres": "^4.1.1"
+		"postgres": "^4.1.1",
+		"tsx": "^4.23.15"
 	}
 }
