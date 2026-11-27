@@ -13,6 +13,14 @@
 		"build": "tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run --passWithNoTests",
-		"lint": "biome check ."
+		"lint": "biome check .",
+		"db:generate": "drizzle-kit generate"
+	},
+	"dependencies": {
+		"drizzle-orm": "^0.45.4",
+		"postgres": "^4.1.1"
+	},
+	"devDependencies": {
+		"drizzle-kit": "^0.31.11"
 	}
 }
