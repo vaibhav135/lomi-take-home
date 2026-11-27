@@ -3,12 +3,23 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
-
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run --passWithNoTests",
 		"lint": "biome check .",
 		"start": "node dist/index.js"
+	},
+	"dependencies": {
+		"@lomi/db": "workspace:*",
+		"@lomi/domain": "workspace:*",
+		"@lomi/extraction": "workspace:*",
+		"@lomi/jobs": "workspace:*",
+		"bullmq": "^6.7.10",
+		"drizzle-orm": "^0.45.4",
+		"ioredis": "^6.1.0"
+	},
+	"devDependencies": {
+		"postgres": "^4.1.1"
 	}
 }
