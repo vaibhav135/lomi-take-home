@@ -47,7 +47,11 @@ export function documentRoutes({
 
 		app.post(
 			"/documents",
-			{ schema: { response: { 202: C.DocumentSummary } } },
+			{
+				schema: {
+					response: { 200: C.DocumentSummary, 202: C.DocumentSummary },
+				},
+			},
 			async (request, reply) => {
 				const upload = await readPdfUpload(request);
 				const type = upload.fields.type?.trim() ?? "";
@@ -57,6 +61,25 @@ export function documentRoutes({
 						"invalid_type",
 						`type must be one of: ${C.DocumentType.options.join(", ")}`,
 					);
+				}
+				// Same bytes, same type: it is the document we already have. 200 (not 202) tells the
+				// client nothing new was created and nothing will be extracted.
+				const [existing] = await db
+					.select({ id: documents.id })
+					.from(documentVersions)
+					.innerJoin(documents, eq(documents.id, documentVersions.documentId))
+					.where(
+						and(
+							eq(documentVersions.fileSha256, upload.sha256),
+							eq(documents.type, type),
+						),
+					)
+					.orderBy(documentVersions.createdAt)
+					.limit(1);
+				if (existing) {
+					return reply
+						.status(200)
+						.send(await getDocumentSummary(db, existing.id));
 				}
 				const id = `doc-${randomUUID()}`;
 				const runId = await db.transaction(async (tx) => {
@@ -87,7 +110,12 @@ export function documentRoutes({
 
 		app.post(
 			"/documents/:id/versions",
-			{ schema: { params: Params, response: { 202: C.DocumentSummary } } },
+			{
+				schema: {
+					params: Params,
+					response: { 200: C.DocumentSummary, 202: C.DocumentSummary },
+				},
+			},
 			async (request, reply) => {
 				const { id } = request.params;
 				const [doc] = await db
@@ -96,6 +124,18 @@ export function documentRoutes({
 					.where(eq(documents.id, id));
 				if (!doc) throw notFound(`document ${id}`);
 				const upload = await readPdfUpload(request);
+
+				// Same bytes as the current version: nothing to extract. Checked before the 409 on purpose,
+				// so a double-clicked upload mid-extraction is "already have it", not an error.
+				const [current] = await db
+					.select({ sha: documentVersions.fileSha256 })
+					.from(documentVersions)
+					.where(eq(documentVersions.documentId, id))
+					.orderBy(desc(documentVersions.versionNo))
+					.limit(1);
+				if (current?.sha === upload.sha256) {
+					return reply.status(200).send(await getDocumentSummary(db, id));
+				}
 
 				let runId: string;
 				try {

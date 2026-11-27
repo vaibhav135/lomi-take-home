@@ -31,7 +31,7 @@ export function UploadDialog() {
 	async function submit(e: FormEvent) {
 		e.preventDefault();
 		if (!file) return;
-		const doc = await upload.mutateAsync({
+		const { document: doc } = await upload.mutateAsync({
 			type,
 			file,
 			title: title.trim() || undefined,

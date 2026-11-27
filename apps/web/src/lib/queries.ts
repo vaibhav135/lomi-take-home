@@ -48,10 +48,16 @@ export function useUpload() {
 	return useMutation({
 		mutationFn: (input: { type: DocumentType; file: File; title?: string }) =>
 			api.upload(input.type, input.file, input.title),
-		onSuccess: (doc) => {
-			toast.success(`Uploaded ${doc.title}`, {
-				description: "Extracting values…",
-			});
+		onSuccess: ({ document: doc, created }) => {
+			if (created) {
+				toast.success(`Uploaded ${doc.title}`, {
+					description: "Extracting values…",
+				});
+			} else {
+				toast.info("Already uploaded", {
+					description: `Opened the existing document: ${doc.title}`,
+				});
+			}
 			return invalidate(doc.id);
 		},
 		// No toast on error: the upload dialog is open and shows the reason next to the form.
@@ -63,10 +69,17 @@ export function useDocumentActions(id: string) {
 	return {
 		uploadVersion: useMutation({
 			mutationFn: (file: File) => api.uploadVersion(id, file),
-			onSuccess: (doc) => {
-				toast.success(`Uploaded version ${doc.currentVersion.versionNo}`, {
-					description: "Extracting values…",
-				});
+			onSuccess: ({ document: doc, created }) => {
+				const v = doc.currentVersion.versionNo;
+				if (created) {
+					toast.success(`Uploaded version ${v}`, {
+						description: "Extracting values…",
+					});
+				} else {
+					toast.info(`Same file as version ${v}`, {
+						description: "Nothing new to extract.",
+					});
+				}
 				return invalidate(id);
 			},
 			onError: failed("Upload"),
