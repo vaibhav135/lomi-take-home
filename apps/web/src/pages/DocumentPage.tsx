@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { DocumentText } from "@/components/DocumentText";
+import { FilterBar } from "@/components/FilterBar";
 import { ReviewProgress } from "@/components/ReviewProgress";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ValueRow } from "@/components/ValueRow";
 import { ApiError } from "@/lib/api";
 import { groupValues, isActive } from "@/lib/attention";
+import {
+	countBy,
+	matchesValueFilter,
+	parseFilter,
+	VALUE_FILTERS,
+	type ValueFilter,
+} from "@/lib/filters";
 import { fieldLabel } from "@/lib/format";
 import { DOCUMENT_TYPE_LABEL } from "@/lib/labels";
 import { useDocument, useDocumentActions } from "@/lib/queries";
@@ -19,6 +27,14 @@ import { cn } from "@/lib/utils";
 export function DocumentPage() {
 	const { id = "" } = useParams();
 	const [params, setParams] = useSearchParams();
+	// Version and filter live in the URL (refresh, back button, shareable links); each keeps the other.
+	const setParam = (key: string, value: string | null) =>
+		setParams((prev) => {
+			const next = new URLSearchParams(prev);
+			if (value === null) next.delete(key);
+			else next.set(key, value);
+			return next;
+		});
 	const versionNo = params.get("v") ? Number(params.get("v")) : undefined;
 	const { data: doc, error, isPending } = useDocument(id, versionNo);
 
@@ -45,7 +61,9 @@ export function DocumentPage() {
 		<DocumentView
 			key={`${doc.id}-${doc.version.versionNo}`}
 			doc={doc}
-			onVersion={(v) => setParams(v ? { v: String(v) } : {})}
+			onVersion={(v) => setParam("v", v ? String(v) : null)}
+			filter={parseFilter(params.get("show"), VALUE_FILTERS)}
+			onFilter={(f) => setParam("show", f === "all" ? null : f)}
 		/>
 	);
 }
@@ -53,9 +71,13 @@ export function DocumentPage() {
 function DocumentView({
 	doc,
 	onVersion,
+	filter,
+	onFilter,
 }: {
 	doc: DocumentDetail;
 	onVersion: (v: number | null) => void;
+	filter: ValueFilter;
+	onFilter: (filter: ValueFilter) => void;
 }) {
 	const actions = useDocumentActions(doc.id);
 	const fileInput = useRef<HTMLInputElement>(null);
@@ -63,6 +85,15 @@ function DocumentView({
 	const run = doc.version.run;
 	const active = isActive(doc);
 	const { needsReview, done } = groupValues(doc.version.values);
+	const counts = countBy(doc.version.values, VALUE_FILTERS, matchesValueFilter);
+	const filtered = doc.version.values.filter((v) =>
+		matchesValueFilter(v, filter),
+	);
+	const hiddenIds = new Set(
+		doc.version.values
+			.filter((v) => !matchesValueFilter(v, filter))
+			.map((v) => v.id),
+	);
 	const [selectedId, setSelectedId] = useState<string | null>(
 		needsReview[0]?.id ?? done[0]?.id ?? null,
 	);
@@ -224,26 +255,59 @@ function DocumentView({
 
 					<div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
 						<div className="grid content-start gap-6">
-							<section className="grid gap-2">
-								<h2 className="font-medium">
-									Needs review ({needsReview.length})
-								</h2>
-								{needsReview.length ? (
-									<ul className="grid gap-2">{needsReview.map(row)}</ul>
+							<FilterBar
+								label="Show values"
+								value={filter}
+								onChange={onFilter}
+								options={[
+									{ key: "all", label: "All", count: counts.all },
+									{ key: "review", label: "To review", count: counts.review },
+									{
+										key: "reviewed",
+										label: "Reviewed",
+										count: counts.reviewed,
+									},
+									{ key: "gaps", label: "Gaps", count: counts.gaps },
+									// Only meaningful once there is a previous version to compare with.
+									{
+										key: "changed",
+										label: "Changed",
+										count: counts.changed,
+										hidden: doc.version.versionNo === 1,
+									},
+								]}
+							/>
+							{filter !== "all" ? (
+								filtered.length ? (
+									<ul className="grid gap-2">{filtered.map(row)}</ul>
 								) : (
 									<p className="text-sm text-muted-foreground">
-										Nothing to review. Every value is approved, corrected or
-										carried over.
+										{EMPTY[filter]}
 									</p>
-								)}
-							</section>
-							{done.length > 0 && (
-								<section className="grid gap-2">
-									<h2 className="font-medium text-muted-foreground">
-										Done ({done.length})
-									</h2>
-									<ul className="grid gap-2">{done.map(row)}</ul>
-								</section>
+								)
+							) : (
+								<>
+									<section className="grid gap-2">
+										<h2 className="font-medium">
+											Needs review ({needsReview.length})
+										</h2>
+										{needsReview.length ? (
+											<ul className="grid gap-2">{needsReview.map(row)}</ul>
+										) : (
+											<p className="text-sm text-muted-foreground">
+												{EMPTY.review}
+											</p>
+										)}
+									</section>
+									{done.length > 0 && (
+										<section className="grid gap-2">
+											<h2 className="font-medium text-muted-foreground">
+												Done ({done.length})
+											</h2>
+											<ul className="grid gap-2">{done.map(row)}</ul>
+										</section>
+									)}
+								</>
 							)}
 						</div>
 						<section className="grid content-start gap-2 lg:sticky lg:top-6 lg:self-start">
@@ -255,7 +319,12 @@ function DocumentView({
 									text={doc.version.parsedText}
 									values={doc.version.values}
 									selectedId={selectedId}
-									onSelect={setSelectedId}
+									dimmedIds={hiddenIds}
+									onSelect={(id) => {
+										setSelectedId(id);
+										// Clicking a passage whose value is filtered out shows everything again.
+										if (hiddenIds.has(id)) onFilter("all");
+									}}
 								/>
 							) : (
 								<p className="text-sm text-muted-foreground">
@@ -269,6 +338,14 @@ function DocumentView({
 		</div>
 	);
 }
+
+const EMPTY: Record<Exclude<ValueFilter, "all">, string> = {
+	review:
+		"Nothing to review. Every value is approved, corrected or carried over.",
+	reviewed: "Nothing reviewed yet.",
+	gaps: "No gaps: every field was found in this version.",
+	changed: "Nothing changed since the previous version.",
+};
 
 function VersionPicker({
 	doc,

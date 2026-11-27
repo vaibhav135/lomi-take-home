@@ -7,11 +7,19 @@ type Props = {
 	text: string;
 	values: ExtractedValue[];
 	selectedId: string | null;
+	/** Values hidden by the current filter: their passages stay visible but fade. */
+	dimmedIds?: Set<string>;
 	onSelect: (valueId: string) => void;
 };
 
 /** The parsed document with every quote marked like a highlighter: yellow to review, green when settled. */
-export function DocumentText({ text, values, selectedId, onSelect }: Props) {
+export function DocumentText({
+	text,
+	values,
+	selectedId,
+	dimmedIds,
+	onSelect,
+}: Props) {
 	const container = useRef<HTMLDivElement>(null);
 	const byId = useMemo(() => new Map(values.map((v) => [v.id, v])), [values]);
 	const segments = useMemo(
@@ -57,6 +65,7 @@ export function DocumentText({ text, values, selectedId, onSelect }: Props) {
 							data-selected={
 								selectedId !== null && seg.markIds.includes(selectedId)
 							}
+							data-dimmed={seg.markIds.every((id) => dimmedIds?.has(id))}
 							style={{ "--mark-color": tone } as React.CSSProperties}
 							onClick={() => onSelect(seg.markIds[0] as string)}
 						>
