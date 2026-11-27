@@ -5,53 +5,58 @@ import {
 	useEffect,
 	useState,
 } from "react";
+import {
+	resolveTheme,
+	type Theme,
+	type ThemePreference,
+	toggledTheme,
+} from "./theme-logic";
 
-export type ThemePreference = "system" | "light" | "dark";
 const KEY = "lomi-theme";
+const media = () => window.matchMedia("(prefers-color-scheme: dark)");
 
 function readPreference(): ThemePreference {
 	try {
 		const v = localStorage.getItem(KEY);
 		return v === "light" || v === "dark" ? v : "system";
 	} catch {
-		return "system"; // storage blocked (private mode): fall back to the system setting
+		return "system"; // storage blocked (private mode): follow the OS
 	}
 }
 
-const ThemeContext = createContext<{
-	preference: ThemePreference;
-	setPreference: (p: ThemePreference) => void;
-}>({
-	preference: "system",
-	setPreference: () => {},
+const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({
+	theme: "light",
+	toggle: () => {},
 });
 
-/** Latte when light, Mocha when dark; "system" follows the OS and reacts when it changes. */
+/** Latte when light, Mocha when dark. Follows the OS (live) until the reviewer picks one. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-	const [preference, setPreferenceState] = useState(readPreference);
+	const [preference, setPreference] = useState(readPreference);
+	const [systemDark, setSystemDark] = useState(() => media().matches);
+	const theme = resolveTheme(preference, systemDark);
 
 	useEffect(() => {
-		const media = window.matchMedia("(prefers-color-scheme: dark)");
-		const apply = () =>
-			document.documentElement.classList.toggle(
-				"dark",
-				preference === "dark" || (preference === "system" && media.matches),
-			);
-		apply();
-		media.addEventListener("change", apply);
-		return () => media.removeEventListener("change", apply);
-	}, [preference]);
+		const m = media();
+		const onChange = () => setSystemDark(m.matches);
+		m.addEventListener("change", onChange);
+		return () => m.removeEventListener("change", onChange);
+	}, []);
 
-	const setPreference = (p: ThemePreference) => {
-		setPreferenceState(p);
+	useEffect(() => {
+		document.documentElement.classList.toggle("dark", theme === "dark");
+	}, [theme]);
+
+	const toggle = () => {
+		const next = toggledTheme(theme);
+		setPreference(next);
 		try {
-			localStorage.setItem(KEY, p);
+			localStorage.setItem(KEY, next);
 		} catch {
 			// not persisted; the choice still applies for this visit
 		}
 	};
 	return (
-		<ThemeContext.Provider value={{ preference, setPreference }}>
+		<ThemeContext.Provider value={{ theme, toggle }}>
 			{children}
 		</ThemeContext.Provider>
 	);
