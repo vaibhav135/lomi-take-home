@@ -18,7 +18,8 @@ Open **http://localhost:8080**. The API is also on http://localhost:3000.
 1. Open the **invoice**. Values to review are on the left, each beside its quote; the document text on the right has every quote highlighted. Approve them (or correct one).
 2. Click **Upload new version** and pick `fixtures/documents/invoice-001.v2.pdf`. When it finishes, exactly **two values** (due date and total) are back for review, each showing its previous value and review. The other three are carried over.
 3. Open the **market report**: _Median household income_ is a gap with the model's reason, not a guess.
-4. For harder cases, upload anything from [`fixtures/extra/`](fixtures/extra/README.md): two-page documents, revisions that shift all the text, written-out dates, ambiguous quotes, a scanned PDF with no text layer, a text file named `.pdf`.
+4. On the invoice after step 2, the changed values show the old and new quote as a word diff, and the header shows the model and tokens each extraction used. Uploading the same file again is recognised ("Same file as version 2") instead of extracted twice.
+5. For harder cases, upload anything from [`fixtures/extra/`](fixtures/extra/README.md): two-page documents, revisions that shift all the text, written-out dates, ambiguous quotes, a scanned PDF with no text layer, a text file named `.pdf`.
 
 **Local development**: `pnpm install`, then `docker compose up -d migrate` (starts Postgres, migrates and seeds), `docker compose up -d redis`, then `pnpm dev`: UI on http://localhost:5173, API on 127.0.0.1:3000, everything in watch mode. `pnpm test` needs Postgres and Redis running.
 
@@ -129,22 +130,21 @@ It compares **content, never position**, so inserted paragraphs or reflowed text
 
 ## Tests
 
-213 tests, plus one live test against the real API (`RUN_LIVE_LLM=1 pnpm --filter @lomi/extraction exec vitest run live`). Database and queue tests run against real Postgres and Redis (one test database per package, because turbo runs package suites in parallel).
+228 tests, plus one live test against the real API (`RUN_LIVE_LLM=1 pnpm --filter @lomi/extraction exec vitest run live`). Database and queue tests run against real Postgres and Redis (one test database per package, because turbo runs package suites in parallel).
 
 - **domain (80)**: quote location across line breaks and typographic quotes, hallucinated and ambiguous quotes, canonical formats, input normalising, every carry-over rule, and the brief's acceptance test on the real parsed text of both invoice versions (exactly `due_date` and `total_amount` pending), including the `2025-09-14` trap.
 - **db (20)**: every constraint Postgres must enforce, derived review status, idempotent seed.
-- **worker (17)**: claim/commit ownership, duplicate runs, cancel mid-run, retry then succeed, fail after the last attempt, permanent failure, `FLUSHALL` recovery, stalled-job recovery, carry-over end to end.
-- **api (29)**: uploads (instant, not-a-PDF, queue down), 409 including two simultaneous uploads, review rules, retry/cancel, version history.
-- **extraction (33)**, **web (29)**, **jobs (3)**, **contracts (2)**: error classification, PDF edge cases, the request we send to Claude, display formatting, filters, highlighting, theme toggle.
+- **worker (18)**: claim/commit ownership, token usage recorded, duplicate runs, cancel mid-run, retry then succeed, fail after the last attempt, permanent failure, `FLUSHALL` recovery, stalled-job recovery, carry-over end to end.
+- **api (38)**: uploads (instant, not-a-PDF, queue down, the same file again), 409 including two simultaneous uploads, review rules, retry/cancel, version history, `/health/queue` (including Redis down).
+- **extraction (33)**, **web (34)**, **jobs (3)**, **contracts (2)**: error classification, PDF edge cases, the request we send to Claude, display formatting, the evidence word diff, filters, highlighting, theme toggle.
 - **End to end**: [`scripts/check-extra-fixtures.mjs`](scripts/check-extra-fixtures.mjs) runs the 12 harder fixtures through parse → Claude → validation against [`expected.json`](fixtures/extra/expected.json).
 
 ## Cut for time, and what I would do next
 
 - **No authentication or users.** Reviews have no reviewer identity yet; that comes first in a real deployment.
-- **Word-level diff** of old vs new evidence on changed values (the UI shows the previous value and review, not a diff).
 - **A hint for "same value, new wording"** from the LLM: shown to the reviewer, never allowed to carry a review on its own.
 - **Quote repair retry**: when a quote is not found, ask the model once more to copy it exactly, then run the same check.
-- **Idempotent upload** (same sha256 returns the existing version), **queue metrics endpoint**, **aborting the LLM call on cancel**, **token usage as a column** (today it is inside each run's raw response).
+- **Aborting the LLM call on cancel** (today a cancelled run's result is discarded when it arrives, so the call is still paid for). **Two simultaneous uploads of the same new file** can still create two documents (re-uploads one after the other, and new versions, are recognised).
 - **OCR** for scanned PDFs (today they fail clearly, by design).
 - **Smaller images** (`turbo prune` / `pnpm deploy` per service; the app image is ~300 MB), **CI** (GitHub Actions with Postgres and Redis services), browser end-to-end tests.
 
@@ -154,7 +154,7 @@ Measured on the fixtures: about **2,100 input and 300 output tokens per document
 
 - **The LLM is not the bottleneck at first, the worker is.** One worker at concurrency 5 does about 60 documents a minute, so 10,000 take about 3 hours. Workers are stateless: run more of them. Anthropic's limits for Haiku 5.5 (Start tier: 4,000 requests, 2M input and 400k output tokens per minute) allow about **950 documents a minute**, bound by input tokens, so roughly 15 workers before the API limit binds. Higher tiers move it to about 2,400 (Build) and 4,700 (Scale).
 - **Pace the queue.** The API enforces limits as a token bucket and has ramp limits on sudden spikes, so a bulk import should go through BullMQ's limiter rather than burst. Bulk backfills that nobody is waiting for belong on the **Message Batches API**: half the price and no ramp limits.
-- **Watch the age of the oldest queued run**, not queue length: it is what reviewers feel, and it comes from Postgres, so it survives a flush. Alert on it and scale workers from it.
+- **Watch the age of the oldest queued run**, not queue length: it is what reviewers feel, and it comes from Postgres, so it survives a flush. `GET /health/queue` already reports it, with runs by status, throughput, tokens used in the last 24h and BullMQ's own counts for comparison; at scale, export it as a metric, alert on it and scale workers from it.
 - **Move PDFs to object storage** (S3/GCS), keeping the key and sha256 in Postgres; `bytea` would bloat the database and its backups.
 - **The list endpoint and UI need pagination**, and the list should be one aggregate query instead of one query per document. If review dashboards get slow, cache progress in the same transaction as the review insert, or as a materialised view; the reviews stay the source of truth.
 - **The reconciler** checks every active run each pass; with thousands in flight it should batch its Redis lookups and run on one leader (an advisory lock), or the interval should grow.
