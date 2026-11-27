@@ -1,5 +1,5 @@
 import type { ExtractedValue, ReviewRequest } from "@lomi/contracts";
-import { checkValueFormat } from "@lomi/domain";
+import { normaliseInput } from "@lomi/domain";
 import { Check, Pencil } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -159,9 +159,9 @@ export function ValueRow({
 const HINT: Record<ExtractedValue["fieldType"], string> = {
 	string: "As written in the document",
 	date: "YYYY-MM-DD",
-	money: "Number with 2 decimals, e.g. 5230.29",
-	number: "Plain number, e.g. 24",
-	percent: "Percentage points without %, e.g. 4.2",
+	money: "Amount, e.g. 1985 or $1,985.50",
+	number: "Number, e.g. 24",
+	percent: "Percentage, e.g. 4.2 or 4.2%",
 };
 
 function CorrectForm({
@@ -178,17 +178,20 @@ function CorrectForm({
 	const [text, setText] = useState(v.effectiveValue ?? "");
 	const [note, setNote] = useState("");
 	const ids = { value: useId(), hint: useId(), note: useId() };
-	// Same check the API runs, so the reviewer sees the problem before saving.
-	const format = text.trim()
-		? checkValueFormat(v.fieldType, text.trim())
-		: null;
+	// Accept what people type ($1,985 / 4.2%), save the canonical form, and show it before saving.
+	const format = text.trim() ? normaliseInput(v.fieldType, text) : null;
+	const hint = !format
+		? HINT[v.fieldType]
+		: format.ok
+			? `Will be saved as ${displayValue(v.fieldType, format.value)}`
+			: `${format.reason.replace(/^\w+: /, "")}. ${HINT[v.fieldType]}`;
 
 	async function submit(e: FormEvent) {
 		e.preventDefault();
 		if (!format?.ok) return;
 		await onSave({
 			action: "correct",
-			value: text.trim(),
+			value: format.value,
 			...(note.trim() ? { note: note.trim() } : {}),
 		});
 	}
@@ -220,7 +223,7 @@ function CorrectForm({
 						format && !format.ok ? "text-danger" : "text-muted-foreground",
 					)}
 				>
-					{HINT[v.fieldType]}
+					{hint}
 				</span>
 			</div>
 			<div className="grid gap-1 text-sm">
