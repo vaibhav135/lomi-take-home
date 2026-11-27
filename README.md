@@ -143,7 +143,7 @@ It compares **content, never position**, so inserted paragraphs or reflowed text
 
 - **No authentication or users.** Reviews have no reviewer identity yet; that comes first in a real deployment.
 - **A hint for "same value, new wording"** from the LLM: shown to the reviewer, never allowed to carry a review on its own.
-- **Quote repair retry**: when a quote is not found, ask the model once more to copy it exactly, then run the same check.
+- **Quote repair retry**: when a quote is not found, ask the model once more to copy that passage exactly, then run the **same** code check on the new quote. The model gets a second chance to quote correctly, but code still decides: a quote that is still not in the text stays a gap, and a second LLM call can never override the check. It costs one extra call per failed quote (about $0.0003). Deferred because no quote has failed yet on any fixture (63/63 fields across three models, and all 12 harder fixtures); it matters for messier input such as OCR output, hyphenation or multi-column layouts.
 - **Aborting the LLM call on cancel** (today a cancelled run's result is discarded when it arrives, so the call is still paid for). **Two simultaneous uploads of the same new file** can still create two documents (re-uploads one after the other, and new versions, are recognised).
 - **OCR** for scanned PDFs (today they fail clearly, by design).
 - **Smaller images** (`turbo prune` / `pnpm deploy` per service; the app image is ~300 MB), **CI** (GitHub Actions with Postgres and Redis services), browser end-to-end tests.
