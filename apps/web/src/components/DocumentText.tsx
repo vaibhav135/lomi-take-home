@@ -41,7 +41,7 @@ export function DocumentText({ text, values, selectedId, onSelect }: Props) {
 			ref={container}
 			className="max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-lg border bg-card/40 p-5"
 		>
-			<p className="font-serif text-[0.95rem] leading-7 whitespace-pre-wrap">
+			<p className="mx-auto w-fit max-w-full font-serif text-[0.95rem] leading-7 whitespace-pre-wrap">
 				{segments.map((seg) => {
 					if (seg.markIds.length === 0)
 						return <span key={seg.start}>{seg.text}</span>;
