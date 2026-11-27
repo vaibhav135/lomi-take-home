@@ -179,6 +179,7 @@ export async function getValueViews(
 				.select({
 					id: extractedValues.id,
 					value: extractedValues.value,
+					evidenceQuote: extractedValues.evidenceQuote,
 					versionNo: documentVersions.versionNo,
 				})
 				.from(extractedValues)
@@ -219,6 +220,7 @@ export async function getValueViews(
 					? {
 							versionNo: previous.versionNo,
 							value: previous.value,
+							evidenceQuote: previous.evidenceQuote,
 							review: toReview(reviewsByValue.get(previous.id)),
 						}
 					: null,

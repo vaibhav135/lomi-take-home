@@ -74,6 +74,7 @@ export const ExtractedValue = z.object({
 		.object({
 			versionNo: z.number().int(),
 			value: z.string().nullable(),
+			evidenceQuote: z.string().nullable(),
 			review: Review.nullable(),
 		})
 		.nullable(),
