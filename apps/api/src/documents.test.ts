@@ -285,6 +285,7 @@ describe("GET /documents/:id", () => {
 			previous: {
 				versionNo: 1,
 				value: "2025-10-14",
+				evidenceQuote: "Due Date: 2025-10-14",
 				review: { action: "approve", note: "checked", source: "human" },
 			},
 		});

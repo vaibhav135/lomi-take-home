@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { displayValue, fieldLabel } from "@/lib/format";
 import { carryOverLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { EvidenceDiff } from "./EvidenceDiff";
 
 const STATUS: Record<
 	ExtractedValue["status"],
@@ -42,6 +43,10 @@ export function ValueRow({
 	const shown = displayValue(v.fieldType, v.effectiveValue);
 	const isGap = v.effectiveValue === null;
 	const ambiguous = v.evidenceSpans.length > 1;
+	// Show what changed in the evidence when that is why the value is back for review.
+	const showDiff =
+		v.carryOverReason === "value_changed" ||
+		v.carryOverReason === "evidence_changed";
 	const status = STATUS[v.status];
 	const prevReview = v.previous?.review;
 
@@ -105,7 +110,15 @@ export function ValueRow({
 				) : (
 					v.evidenceQuote && (
 						<blockquote className="mt-2 border-l-2 pl-3 font-serif text-[0.95rem] text-muted-foreground">
-							{v.evidenceQuote}
+							{showDiff && v.previous?.evidenceQuote ? (
+								<EvidenceDiff
+									before={v.previous.evidenceQuote}
+									after={v.evidenceQuote}
+									previousVersion={v.previous.versionNo}
+								/>
+							) : (
+								v.evidenceQuote
+							)}
 							{ambiguous && (
 								<span className="mt-1 block font-sans text-xs text-danger">
 									Appears {v.evidenceSpans.length} times in the document. Check
