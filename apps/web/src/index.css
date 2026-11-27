@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+/* Dark mode follows a `.dark` class on <html> (set from the system preference or the toggle). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Catppuccin, from @catppuccin/palette: Latte for light, Mocha for dark.
+ * Components use the semantic tokens (background, primary, review, done...), never raw flavour colours,
+ * so the meaning of a colour stays the same in both themes.
+ */
+:root {
+	--ctp-base: #eff1f5;
+	--ctp-mantle: #e6e9ef;
+	--ctp-crust: #dce0e8;
+	--ctp-surface0: #ccd0da;
+	--ctp-surface1: #bcc0cc;
+	--ctp-overlay1: #8c8fa1;
+	--ctp-subtext0: #6c6f85;
+	--ctp-text: #4c4f69;
+	--ctp-mauve: #8839ef;
+	--ctp-yellow: #df8e1d;
+	--ctp-green: #40a02b;
+	--ctp-red: #d20f39;
+	--ctp-blue: #1e66f5;
+	--ctp-peach: #fe640b;
+
+	--background: var(--ctp-base);
+	--foreground: var(--ctp-text);
+	--card: var(--ctp-mantle);
+	--card-foreground: var(--ctp-text);
+	--popover: var(--ctp-mantle);
+	--popover-foreground: var(--ctp-text);
+	--primary: var(--ctp-mauve);
+	--primary-foreground: var(--ctp-base);
+	--secondary: var(--ctp-surface0);
+	--secondary-foreground: var(--ctp-text);
+	--muted: var(--ctp-mantle);
+	--muted-foreground: var(--ctp-subtext0);
+	--accent: var(--ctp-surface0);
+	--accent-foreground: var(--ctp-text);
+	--destructive: var(--ctp-red);
+	--border: var(--ctp-surface0);
+	--input: var(--ctp-surface1);
+	--ring: var(--ctp-mauve);
+	--radius: 0.5rem;
+
+	/* Review states */
+	--review: var(--ctp-yellow);
+	--done: var(--ctp-green);
+	--danger: var(--ctp-red);
+	--progress: var(--ctp-blue);
+	--changed: var(--ctp-peach);
+	/* Highlighter strength: Latte needs a little more ink than Mocha to read as "marked". */
+	--mark-alpha: 30%;
+	--mark-strong-alpha: 55%;
+
+	color-scheme: light;
+}
+
+.dark {
+	--ctp-base: #1e1e2e;
+	--ctp-mantle: #181825;
+	--ctp-crust: #11111b;
+	--ctp-surface0: #313244;
+	--ctp-surface1: #45475a;
+	--ctp-overlay1: #7f849c;
+	--ctp-subtext0: #a6adc8;
+	--ctp-text: #cdd6f4;
+	--ctp-mauve: #cba6f7;
+	--ctp-yellow: #f9e2af;
+	--ctp-green: #a6e3a1;
+	--ctp-red: #f38ba8;
+	--ctp-blue: #89b4fa;
+	--ctp-peach: #fab387;
+	--primary-foreground: var(--ctp-crust);
+	--mark-alpha: 22%;
+	--mark-strong-alpha: 42%;
+
+	color-scheme: dark;
+}
+
+@theme inline {
+	--font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+	--font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-review: var(--review);
+	--color-done: var(--done);
+	--color-danger: var(--danger);
+	--color-progress: var(--progress);
+	--color-changed: var(--changed);
+
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+	* {
+		@apply border-border;
+	}
+	body {
+		@apply bg-background text-foreground font-sans antialiased;
+		font-feature-settings: "tnum" 1; /* aligned digits for amounts and dates */
+	}
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-ring;
+	}
+}
+
+/* The highlighter: quotes in the document pane, coloured by the state of the value they back. */
+.mark {
+	border-radius: 2px;
+	padding: 0.05em 0.1em;
+	margin: 0 -0.1em;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+	background-color: color-mix(
+		in oklab,
+		var(--mark-color) var(--mark-alpha),
+		transparent
+	);
+	transition: background-color 160ms ease;
+}
+.mark[data-selected="true"] {
+	background-color: color-mix(
+		in oklab,
+		var(--mark-color) var(--mark-strong-alpha),
+		transparent
+	);
+	box-shadow: inset 0 -2px 0 var(--mark-color);
+}
+@media (prefers-reduced-motion: reduce) {
+	.mark {
+		transition: none;
+	}
+}
