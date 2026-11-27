@@ -25,7 +25,9 @@ export class AnthropicExtractor implements Extractor {
 	constructor(options: AnthropicExtractorOptions = {}) {
 		this.model = options.model || DEFAULT_MODEL;
 		// maxRetries 0: BullMQ owns retries; SDK retries on top would multiply attempts invisibly.
-		this.client = options.client ?? new Anthropic({ maxRetries: 0 });
+		// 60s timeout (SDK default is 10 min): a hung call must not pin a worker slot; it surfaces as a retryable error.
+		this.client =
+			options.client ?? new Anthropic({ maxRetries: 0, timeout: 60_000 });
 	}
 
 	async extract({
