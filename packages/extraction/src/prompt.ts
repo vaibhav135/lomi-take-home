@@ -8,14 +8,15 @@ export type OutputSchema = Parameters<typeof jsonSchemaOutputFormat>[0];
 export const SYSTEM_PROMPT = `You extract fields from the text of a business document. The text was produced by a PDF parser.
 
 For every requested field return:
-- value: the field's value in canonical form, or null if the document does not state it.
+- found: true if the document states the field, false otherwise.
+- value: the field's value in canonical form ("" when not found).
   - date: YYYY-MM-DD
   - money: a decimal with exactly 2 places, no currency symbol or thousands separators (e.g. 5230.29, 1985.00)
   - number: a plain number without units (e.g. 24)
   - percent: percentage points without the % sign (e.g. 4.2 for 4.2%)
   - string: exactly as written in the document (same casing), trimmed
-- evidence: the shortest passage that shows the value together with its label or context, copied character for character from the document text. Do not fix spelling, casing, spacing or punctuation. Do not paraphrase or combine passages. null when value is null.
-- gap_reason: null when the value is found; otherwise one sentence on why the field cannot be filled.
+- evidence: the shortest passage that shows the value together with its label or context, copied character for character from the document text. Do not fix spelling, casing, spacing or punctuation. Do not paraphrase or combine passages. "" when not found.
+- gap_reason: "" when found; otherwise one sentence on why the field cannot be filled.
 
 Never guess or compute a value the document does not state. A missing field is a gap, not an estimate.`;
 
@@ -29,20 +30,31 @@ export function buildUserPrompt(
 	return `Document type: ${documentType}\nFields:\n${fields}\n\n<document>\n${text}\n</document>`;
 }
 
-/** JSON schema for structured outputs: every spec field, each {value, evidence, gap_reason}, all required. */
+/** One field as the model returns it. Union-free on purpose (see buildOutputSchema). */
+export type RawFieldOutput = {
+	found: boolean;
+	value: string;
+	evidence: string;
+	gap_reason: string;
+};
+
+/**
+ * JSON schema for structured outputs: every spec field, each {found, value, evidence, gap_reason}, all required.
+ *
+ * Why no nullable fields: structured outputs allows at most 16 union-typed parameters per schema, and three
+ * nullable strings per field broke at 6 fields (found by the model comparison). A boolean + empty strings has
+ * zero unions, so any number of fields fits.
+ */
 export function buildOutputSchema(specs: FieldSpec[]): OutputSchema {
-	// anyOf [string, null] rather than type: ["string","null"]: the form structured outputs documents.
-	const nullableString = {
-		anyOf: [{ type: "string" }, { type: "null" }],
-	} as const;
 	const field = {
 		type: "object",
 		properties: {
-			value: nullableString,
-			evidence: nullableString,
-			gap_reason: nullableString,
+			found: { type: "boolean" },
+			value: { type: "string" },
+			evidence: { type: "string" },
+			gap_reason: { type: "string" },
 		},
-		required: ["value", "evidence", "gap_reason"],
+		required: ["found", "value", "evidence", "gap_reason"],
 		additionalProperties: false,
 	} as const;
 	return {

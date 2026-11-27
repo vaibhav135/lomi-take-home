@@ -4,6 +4,35 @@ import { AnthropicExtractor, DEFAULT_MODEL } from "./anthropic-extractor.js";
 import { ExtractionFailure } from "./errors.js";
 import { SYSTEM_PROMPT } from "./prompt.js";
 
+/** What the model returns (union-free schema). */
+const RAW = {
+	invoice_number: {
+		found: true,
+		value: "INV-1",
+		evidence: "Invoice Number: INV-1",
+		gap_reason: "",
+	},
+	issue_date: {
+		found: false,
+		value: "",
+		evidence: "",
+		gap_reason: "not stated",
+	},
+	due_date: { found: false, value: "", evidence: "", gap_reason: "" },
+	vendor_name: {
+		found: false,
+		value: "",
+		evidence: "",
+		gap_reason: "not stated",
+	},
+	total_amount: {
+		found: false,
+		value: "",
+		evidence: "",
+		gap_reason: "not stated",
+	},
+};
+/** What the extractor hands to validation (nulls for gaps). */
 const OUTPUT = {
 	invoice_number: {
 		value: "INV-1",
@@ -11,7 +40,7 @@ const OUTPUT = {
 		gap_reason: null,
 	},
 	issue_date: { value: null, evidence: null, gap_reason: "not stated" },
-	due_date: { value: null, evidence: null, gap_reason: "not stated" },
+	due_date: { value: null, evidence: null, gap_reason: null },
 	vendor_name: { value: null, evidence: null, gap_reason: "not stated" },
 	total_amount: { value: null, evidence: null, gap_reason: "not stated" },
 };
@@ -25,7 +54,7 @@ function stubClient(response: Partial<Record<string, unknown>> | Error) {
 			stop_reason: "end_turn",
 			stop_details: null,
 			usage: { input_tokens: 812, output_tokens: 240 },
-			parsed_output: OUTPUT,
+			parsed_output: RAW,
 			...response,
 		};
 	});
@@ -73,6 +102,17 @@ describe("AnthropicExtractor", () => {
 		expect(params.output_config.format.schema.required).toContain(
 			"total_amount",
 		);
+	});
+
+	it("maps found:false to null value/evidence (and an empty gap_reason to null)", async () => {
+		const result = await new AnthropicExtractor({
+			client: stubClient({}).client,
+		}).extract(INPUT);
+		expect(result.output.due_date).toEqual({
+			value: null,
+			evidence: null,
+			gap_reason: null,
+		});
 	});
 
 	it("returns the output plus everything a run stores for debugging", async () => {
