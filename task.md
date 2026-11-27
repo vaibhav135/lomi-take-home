@@ -48,8 +48,8 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ### C1. `packages/domain` (pure, TDD, highest risk)
 
-- [ ] Text normalisation (whitespace, line breaks, dashes/quotes)
-- [ ] Evidence validation: quote → `{start, end}` in parsed text, or gap reason (fixture: quote spanning a line break)
+- [x] Text normalisation (whitespace, line breaks, dashes/quotes)
+- [x] Evidence validation: quote → `{start, end}` in parsed text, or gap reason (fixture: quote spanning a line break)
 - [ ] Value format checks per field type (string, date, money, number, percent); bad format → gap
 - [ ] Carry-over decision per field → `carried | pending(category)`
 - [ ] **Fixture test:** invoice v1 → v2 gives exactly `due_date` + `total_amount` pending
@@ -115,6 +115,7 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 - [ ] E4. Same-sha256 upload returns the existing version (idempotent upload)
 - [ ] E5. `GET /health/queue` (waiting, active, failed, oldest queued age, throughput)
 - [ ] E6. AbortController on cancelled in-flight LLM calls
+- [ ] E14. Quote repair retry: when a quote is not found, re-ask the LLM once to copy it exactly, then re-run the same deterministic check (code still decides)
 
 ### Cost / scale
 
