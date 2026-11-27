@@ -89,10 +89,10 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ### C5. `apps/api` + `packages/contracts`
 
-- [ ] `POST /documents`, `POST /documents/:id/versions` (409 rule), `GET /documents`, `GET /documents/:id`
-- [ ] `POST /values/:id/review`, `GET /documents/:id/progress`
-- [ ] `POST /documents/:id/retry`, `POST /documents/:id/cancel`
-- [ ] API tests for the key paths
+- [x] `POST /documents`, `POST /documents/:id/versions` (409 rule), `GET /documents`, `GET /documents/:id`
+- [x] `POST /values/:id/review`, `GET /documents/:id/progress`
+- [x] `POST /documents/:id/retry`, `POST /documents/:id/cancel`
+- [x] API tests for the key paths
 
 ### C6. `apps/web`
 
