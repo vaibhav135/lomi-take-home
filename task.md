@@ -128,7 +128,7 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 ### Reviewer experience
 
 - [ ] E1. Word diff of v1/v2 evidence on pending values
-- [ ] E2. Highlight the quote inside the full document text
+- [x] E2. Highlight the quote inside the full document text (document pane; click a value to scroll to its passage)
 - [ ] E3. LLM hint for "value same, wording differs" (pending only, never skips review)
 
 ### Robustness / ops
@@ -140,10 +140,20 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ### Cost / scale
 
-- [ ] E7. Token usage stored per run (feeds README numbers)
+- [ ] E7. Token usage stored per run (feeds README numbers) — partly: inside raw_response today, no queryable column
 - [ ] E8. Cached system prompt — note: the system prompt is ~250 tokens, below the minimum cacheable prefix, so caching only pays off once instructions grow
 - [ ] E9. BullMQ limiter (pacing)
 - [ ] E10. Message Batches API lane for bulk/non-urgent work (README only, most likely)
+
+### Done but not planned
+
+- [x] Toasts for every API action and for extraction finishing (Sonner, Catppuccin-styled)
+- [x] Filters with counts on the list and review pages, kept in the URL
+- [x] Lenient correction input (123, $1,985, 4.2%) with a "will be saved as" preview; API stays strict
+- [x] Catppuccin Latte/Mocha theme with a light/dark toggle
+- [x] `pnpm dev` runs the whole stack in watch mode
+- [x] Model comparison script (`scripts/model-eval.mjs`)
+- [x] 12 harder fictional fixtures + end-to-end checker (`fixtures/extra/`, `scripts/check-extra-fixtures.mjs`)
 
 ### Delivery
 
