@@ -14,7 +14,7 @@ export const TEST_REDIS_URL =
 	process.env.TEST_REDIS_URL ?? "redis://localhost:6379/15";
 
 export async function setupDb(): Promise<{ db: Db; sql: postgres.Sql }> {
-	return createTestDb();
+	return createTestDb("lomi_test_worker");
 }
 
 /** Fresh database with the three fixture documents seeded (v1 + a queued run each). Returns the invoice's run id. */

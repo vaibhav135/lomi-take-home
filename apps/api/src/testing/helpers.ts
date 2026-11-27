@@ -21,7 +21,7 @@ export type TestContext = {
 };
 
 export async function createContext(): Promise<TestContext> {
-	const { db, sql } = await createTestDb();
+	const { db, sql } = await createTestDb("lomi_test_api");
 	const ctx = {
 		db,
 		sql,

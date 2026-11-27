@@ -8,7 +8,7 @@ let db: Db;
 let sql: postgres.Sql;
 
 beforeAll(async () => {
-	({ db, sql } = await createTestDb());
+	({ db, sql } = await createTestDb("lomi_test_db"));
 });
 afterAll(() => sql.end());
 
