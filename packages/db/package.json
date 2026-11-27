@@ -14,7 +14,9 @@
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run --passWithNoTests",
 		"lint": "biome check .",
-		"db:generate": "drizzle-kit generate"
+		"db:generate": "drizzle-kit generate",
+		"db:migrate": "node dist/cli/migrate.js",
+		"db:seed": "node dist/cli/seed.js"
 	},
 	"dependencies": {
 		"drizzle-orm": "^0.45.4",
