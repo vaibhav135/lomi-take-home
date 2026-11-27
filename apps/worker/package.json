@@ -1,0 +1,14 @@
+{
+	"name": "@lomi/worker",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run --passWithNoTests",
+		"lint": "biome check .",
+		"start": "node dist/index.js"
+	}
+}
