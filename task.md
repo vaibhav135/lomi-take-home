@@ -38,6 +38,19 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ---
 
+## Blocked: needs Anthropic API credits
+
+Key works, but the account has no credit balance (400 "credit balance too low", 2026-11-27). Everything below waits for credits; the rest is built against `FakeExtractor`.
+
+- [ ] Run the model comparison (Haiku 5.5 / Sonnet 5.5 / Opus 5.5, 4 fixtures x 3 runs, ~$0.30). Script: scratchpad `llm-eval/eval.mjs` (move into the repo as `scripts/` if worth keeping)
+- [ ] Confirm the default model. **Provisional: `claude-haiku-5-5`** ($0.10 / $0.50 per MTok), override with `LLM_MODEL`
+- [ ] Validate the prompt on real output: quote accuracy, gaps (`median_household_income`), canonical formats
+- [ ] Run the live test: `RUN_LIVE_LLM=1 pnpm --filter @lomi/extraction test`
+- [ ] Measure real tokens / latency / cost per document for the README (E7, E13)
+- [ ] End-to-end check through docker-compose: seed → extracted, upload invoice v2 → exactly 2 pending
+
+---
+
 # CORE — required by the brief. A submission = all of this.
 
 ### C0. Scaffold
@@ -63,10 +76,10 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 
 ### C3. `packages/extraction`
 
-- [ ] unpdf parse → text
-- [ ] Prompt builder (field spec + normalisation rules)
-- [ ] Anthropic client with structured output (tool use); returns values + raw response
-- [ ] Fake LLM client for tests
+- [x] unpdf parse → text
+- [x] Prompt builder (field spec + normalisation rules)
+- [x] Anthropic client with structured output (tool use); returns values + raw response
+- [x] Fake LLM client for tests
 
 ### C4. `apps/worker`
 
@@ -121,7 +134,7 @@ Workflow per task: proposal → failing test (red) → minimum implementation (g
 ### Cost / scale
 
 - [ ] E7. Token usage stored per run (feeds README numbers)
-- [ ] E8. Cached system prompt
+- [ ] E8. Cached system prompt — note: the system prompt is ~250 tokens, below the minimum cacheable prefix, so caching only pays off once instructions grow
 - [ ] E9. BullMQ limiter (pacing)
 - [ ] E10. Message Batches API lane for bulk/non-urgent work (README only, most likely)
 

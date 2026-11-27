@@ -14,5 +14,10 @@
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run --passWithNoTests",
 		"lint": "biome check ."
+	},
+	"dependencies": {
+		"@anthropic-ai/sdk": "^1.14.0",
+		"@lomi/domain": "workspace:*",
+		"unpdf": "^2.2.3"
 	}
 }
