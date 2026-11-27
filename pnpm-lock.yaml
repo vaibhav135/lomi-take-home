@@ -48,7 +48,33 @@ importers:
         specifier: ^8.4.0
         version: 8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(tsx@4.23.15)
 
-  apps/worker: {}
+  apps/worker:
+    dependencies:
+      '@lomi/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@lomi/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+      '@lomi/extraction':
+        specifier: workspace:*
+        version: link:../../packages/extraction
+      '@lomi/jobs':
+        specifier: workspace:*
+        version: link:../../packages/jobs
+      bullmq:
+        specifier: ^6.7.10
+        version: 6.7.10(ioredis@6.1.0)
+      drizzle-orm:
+        specifier: ^0.45.4
+        version: 0.45.4(@opentelemetry/api@1.10.0)(postgres@4.1.1)
+      ioredis:
+        specifier: ^6.1.0
+        version: 6.1.0
+    devDependencies:
+      postgres:
+        specifier: ^4.1.1
+        version: 4.1.1
 
   packages/contracts: {}
 
